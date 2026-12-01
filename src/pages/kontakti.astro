@@ -1,0 +1,98 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { business, contactLink, mapLink, phoneLink } from '../data/business';
+import { generalEnquiry, services } from '../data/services';
+
+const description = 'Свържете се с Деа-М Консулт в Добрич по имейл или телефон. Адрес, работно време и упътване до счетоводната кантора.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Контакти | ${business.name}`,
+  url: new URL(contactLink, Astro.site).href,
+  mainEntity: { '@id': new URL('/#accounting-office', Astro.site).href },
+};
+---
+
+<SiteLayout title={`Контакти в Добрич | ${business.name}`} {description} {structuredData}>
+  <section class="navy-panel border-b border-gold/60 text-paper" aria-labelledby="contact-title">
+    <div class="wrap grid items-center gap-8 py-13 md:grid-cols-[0.86fr_1.14fr] md:gap-10 md:py-21 lg:gap-17">
+      <div>
+        <p class="eyebrow mb-4 text-gold">Деа-М Консулт</p>
+        <h1 id="contact-title" class="section-title">Свържете се с нас</h1>
+        <p class="mt-5 max-w-[42ch] text-lg leading-relaxed text-paper/86">Разкажете ни накратко за бизнеса си и с какво можем да помогнем.</p>
+      </div>
+
+      <div class="quartz-panel rounded-panel border border-gold/75 p-6 text-ink shadow-xl shadow-black/12 sm:p-8 lg:p-10">
+        <p class="font-extrabold text-bronze">Имейл за запитвания</p>
+        <p class="mt-3 text-[clamp(1.35rem,4vw,2.4rem)] leading-tight font-extrabold tracking-[-0.037em] [overflow-wrap:anywhere] select-all" data-contact-address>{business.email}</p>
+        <p class="mt-3 max-w-[44ch] leading-relaxed text-muted">Копирайте адреса и ни пишете от пощата, която използвате.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" class="button button-gold cursor-pointer" data-copy-address hidden>Копирайте имейла</button>
+          <p class="text-sm font-bold text-ink" data-copy-status role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap grid items-start gap-5 py-14 md:grid-cols-2 md:gap-7 md:py-20">
+    <section class="rounded-panel border border-line bg-white p-6 sm:p-8" aria-labelledby="enquiry-note-title">
+      <h2 id="enquiry-note-title" class="text-2xl font-extrabold tracking-tight">С какво да започнете</h2>
+      <p class="mt-3 max-w-[47ch] leading-relaxed text-muted" data-default-enquiry>Кажете ни с какво се занимава фирмата ви, какъв е въпросът ви и дали има важен срок.</p>
+      {[...services, generalEnquiry].map(({ slug, name, enquiry }) => (
+        <div class="mt-4 leading-relaxed text-muted" data-enquiry-topic={slug} hidden>
+          <p class="font-extrabold text-ink">{name}</p>
+          <p class="mt-2">Ако е полезно, може да споменете тези подробности.</p>
+          <ul class="mt-2 list-disc space-y-1.5 pl-5 marker:text-bronze">
+            {enquiry.prompts.map((prompt) => <li>{prompt}</li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="rounded-panel border border-line bg-white p-6 sm:p-8" aria-labelledby="contact-office-title">
+      <h2 id="contact-office-title" class="text-2xl font-extrabold tracking-tight">Телефон и офис</h2>
+      <address class="mt-3 space-y-2 leading-relaxed text-muted not-italic">
+        <p><a class="font-bold text-ink underline" href={phoneLink}>{business.phone}</a></p>
+        <p>{business.street}, {business.postalCode} {business.city}</p>
+        <p>Понеделник – петък, {business.opens}–{business.closes}</p>
+      </address>
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a class="button button-dark" href={mapLink}>Упътване до офиса</a>
+        <a class="py-2 font-semibold underline" href="/#office">Вижте входа</a>
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  const topic = new URLSearchParams(location.search).get('tema');
+  const selectedNote = Array.from(document.querySelectorAll<HTMLElement>('[data-enquiry-topic]'))
+    .find((note) => note.dataset.enquiryTopic === topic);
+  const defaultNote = document.querySelector<HTMLElement>('[data-default-enquiry]');
+
+  if (selectedNote && defaultNote) {
+    defaultNote.hidden = true;
+    selectedNote.hidden = false;
+  }
+
+  const address = document.querySelector<HTMLElement>('[data-contact-address]');
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-address]');
+  const feedback = document.querySelector<HTMLElement>('[data-copy-status]');
+
+  if (address && copy && feedback) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(address.textContent.trim());
+        feedback.textContent = 'Имейлът е копиран.';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = selection ? 'Имейлът е маркиран за копиране.' : 'Можете да копирате адреса ръчно.';
+      }
+    });
+  }
+</script>

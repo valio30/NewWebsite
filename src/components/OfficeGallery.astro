@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import entrance from '../assets/office-entrance.jpg';
+import facade from '../assets/office-exterior.jpg';
+
+const views = [
+  {
+    id: 'street',
+    label: 'От улицата',
+    caption: 'Входът и дворът откъм улицата',
+    image: entrance,
+    alt: 'Изглед от улицата към отворената порта и бялата сграда на Деа-М Консулт',
+  },
+  {
+    id: 'facade',
+    label: 'Фасада',
+    caption: 'Фасадата и стъпалата към офиса',
+    image: facade,
+    alt: 'Фасадата и входът на офиса на Деа-М Консулт на ул. Генерал Колев 8',
+  },
+];
+---
+
+<fieldset class="office-gallery min-w-0">
+  <legend class="sr-only">Изглед към офиса</legend>
+  {views.map(({ id }, index) => (
+    <input class="sr-only" type="radio" name="office-view" id={`office-view-${id}`} checked={index === 0} />
+  ))}
+
+  <div class="office-gallery-stage">
+    {views.map(({ id, caption, image, alt }) => (
+      <figure class="office-gallery-view" data-office-view={id}>
+        <Image
+          src={image}
+          {alt}
+          widths={[400, 640, 960, 1195]}
+          sizes="(min-width: 1280px) 605px, (min-width: 768px) 48vw, 92vw"
+          class="size-full object-cover"
+          width={960}
+          format="webp"
+          quality={80}
+          loading="lazy"
+        />
+        <figcaption class="office-gallery-caption">{caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <div class="office-gallery-controls">
+    <span class="min-w-0 text-sm font-bold text-paper/74" aria-hidden="true">Изглед към офиса</span>
+    <div class="flex flex-wrap gap-1.5">
+      {views.map(({ id, label }) => (
+        <label class="office-gallery-control" for={`office-view-${id}`}>{label}</label>
+      ))}
+    </div>
+  </div>
+</fieldset>

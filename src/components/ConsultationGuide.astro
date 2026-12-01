@@ -1,0 +1,123 @@
+---
+import { contactTopicLink, phoneLink } from '../data/business';
+import { generalEnquiry, services } from '../data/services';
+
+const options = [
+  ...services.map((service) => ({ ...service, serviceLink: `/uslugi/${service.slug}/` })),
+  { ...generalEnquiry, serviceLink: null },
+];
+---
+
+<section id="consultation" class="border-y border-line bg-paper py-16 md:py-24" aria-labelledby="consultation-title">
+  <div class="wrap">
+    <div class="mb-8 grid items-end gap-4 md:mb-10 md:grid-cols-[1fr_0.68fr] md:gap-12" data-reveal>
+      <div>
+        <p class="eyebrow mb-4 text-bronze">Първа консултация</p>
+        <h2 id="consultation-title" class="section-title">От какво имате нужда?</h2>
+      </div>
+      <p class="max-w-[44ch] text-lg leading-relaxed text-muted">
+        Изберете ситуацията, която е най-близка до вашата. Можете да започнете с няколко думи за това какво се случва и с какво да помогнем.
+      </p>
+    </div>
+
+    <div class="consultation-guide" data-consultation-guide data-reveal>
+      <div class="consultation-options" data-consultation-options hidden>
+        {options.map(({ slug, enquiry }) => (
+          <button type="button" class="consultation-option" id={`guide-choice-${slug}`} aria-controls={`guide-panel-${slug}`}>
+            {enquiry.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="consultation-panels">
+        {options.map(({ slug, name, enquiry, serviceLink }) => (
+          <article class="consultation-panel navy-panel text-paper" id={`guide-panel-${slug}`} aria-labelledby={`guide-heading-${slug}`}>
+            <h3 id={`guide-heading-${slug}`} class="text-[clamp(1.55rem,3vw,2.4rem)] leading-tight font-extrabold tracking-[-0.048em]">{enquiry.heading}</h3>
+            <p class="mt-3 max-w-[57ch] leading-relaxed text-paper/86">{enquiry.context}</p>
+            <p class="mt-6 font-extrabold text-gold">Разкажете ни накратко</p>
+            <ul class="mt-2 space-y-2 pl-5 text-paper/86 marker:text-gold [list-style-type:disc]">
+              {enquiry.prompts.map((prompt) => <li>{prompt}</li>)}
+            </ul>
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a class="button button-gold" href={contactTopicLink(slug)}>Напишете имейл</a>
+              {serviceLink && <a class="py-2 font-semibold underline decoration-gold/55 hover:decoration-gold" href={serviceLink}>За услугата <span class="sr-only">{name}</span></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <p class="mt-5 text-sm text-muted">
+      Предпочитате разговор по телефона? <a class="font-bold text-ink underline" href={phoneLink}>Обадете се</a>.
+    </p>
+  </div>
+</section>
+
+<script>
+  const guide = document.querySelector<HTMLElement>('[data-consultation-guide]');
+  const choices = guide?.querySelector<HTMLElement>('[data-consultation-options]');
+
+  if (guide && choices) {
+    const tabs = Array.from(choices.querySelectorAll<HTMLButtonElement>('button'));
+    const panels = Array.from(guide.querySelectorAll<HTMLElement>('.consultation-panel'));
+
+    function selectTab(selectedIndex: number) {
+      tabs.forEach((tab, index) => {
+        const selected = index === selectedIndex;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[index].hidden = !selected;
+      });
+    }
+
+    function selectLinkedPanel(hash: string) {
+      const index = panels.findIndex((panel) => `#${panel.id}` === hash);
+      if (index >= 0) {
+        selectTab(index);
+        return panels[index];
+      }
+    }
+
+    choices.setAttribute('role', 'tablist');
+    choices.setAttribute('aria-label', 'Изберете ситуация');
+    choices.setAttribute('aria-orientation', 'vertical');
+
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      panels[index].tabIndex = 0;
+
+      tab.addEventListener('focus', () => selectTab(index));
+      tab.addEventListener('click', () => selectTab(index));
+      tab.addEventListener('keydown', (event) => {
+        const destinations: Record<string, number> = {
+          ArrowUp: (index + tabs.length - 1) % tabs.length,
+          ArrowDown: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+
+        if (Object.hasOwn(destinations, event.key)) {
+          event.preventDefault();
+          tabs[destinations[event.key]].focus();
+        }
+      });
+    });
+
+    guide.setAttribute('data-guide-ready', '');
+    choices.hidden = false;
+    const linkedPanel = selectLinkedPanel(location.hash);
+    if (linkedPanel) {
+      linkedPanel.scrollIntoView();
+    } else {
+      selectTab(0);
+    }
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#guide-panel-"]')) {
+      link.addEventListener('click', () => selectLinkedPanel(link.hash)?.focus({ preventScroll: true }));
+    }
+
+    window.addEventListener('hashchange', () => selectLinkedPanel(location.hash)?.scrollIntoView());
+  }
+</script>
