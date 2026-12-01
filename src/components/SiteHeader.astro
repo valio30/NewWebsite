@@ -1,6 +1,5 @@
 ---
 import { business, contactLink } from '../data/business';
-import BrandMark from './BrandMark.astro';
 
 const links = [
   { href: '/#services', label: 'Услуги' },
@@ -12,7 +11,7 @@ const links = [
 <header class="sticky top-0 z-10 border-b border-white/12 bg-navy text-white">
   <div class="wrap flex min-h-17 items-center justify-between gap-4 md:min-h-20">
     <a class="flex items-center gap-3" href="/">
-      <BrandMark />
+      <img class="size-9 shrink-0 object-contain md:size-11" src={business.logo} alt="" width="44" height="44" />
       <span class="flex flex-col">
         <span class="text-lg leading-tight font-extrabold tracking-tight md:text-xl">{business.name}</span>
         <span class="text-sm leading-tight text-paper/72">Счетоводна кантора</span>
