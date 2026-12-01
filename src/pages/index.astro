@@ -1,0 +1,294 @@
+---
+import { getImage, Image } from 'astro:assets';
+import ConsultationGuide from '../components/ConsultationGuide.astro';
+import OfficeDetails from '../components/OfficeDetails.astro';
+import OfficeGallery from '../components/OfficeGallery.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import interior from '../assets/office-interior.jpg';
+import exterior from '../assets/office-exterior.jpg';
+import { business, contactLink, mapLink, phoneLink } from '../data/business';
+import { generalEnquiryLink, services } from '../data/services';
+
+const home = new URL('/', Astro.site);
+const officeImage = await getImage({ src: exterior, width: 1195, format: 'jpeg', quality: 82 });
+const description = 'Счетоводни услуги за фирми в Добрич и региона. Текущо счетоводство, данъчни консултации, ТРЗ и съдействие при регистрация на фирми.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'AccountingService',
+  '@id': new URL('#accounting-office', home).href,
+  name: business.name,
+  legalName: business.legalName,
+  url: home.href,
+  description,
+  image: new URL(officeImage.src, home).href,
+  logo: new URL(business.logo, home).href,
+  telephone: business.phoneInternational,
+  email: business.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: business.street,
+    addressLocality: business.city,
+    addressRegion: business.region,
+    postalCode: business.postalCode,
+    addressCountry: 'BG',
+  },
+  areaServed: [
+    { '@type': 'City', name: business.city },
+    { '@type': 'AdministrativeArea', name: business.region },
+  ],
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: business.opens,
+    closes: business.closes,
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Счетоводни и административни услуги',
+    itemListElement: services.map((service) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        '@id': new URL(`/uslugi/${service.slug}/#service`, home).href,
+        name: service.name,
+        description: service.summary,
+        url: new URL(`/uslugi/${service.slug}/`, home).href,
+      },
+    })),
+  },
+};
+
+const firstSteps = [
+  {
+    title: 'Разглеждаме случая ви',
+    description: 'Разказвате ни за дейността си и за въпросите, които искате да решите.',
+  },
+  {
+    title: 'Уточняваме обхвата',
+    description: 'Обсъждаме какво ще поемем, какви документи са нужни и кои срокове са важни.',
+  },
+  {
+    title: 'Уговаряме как ще работим',
+    description: 'Уточняваме как ще обменяме документи и кога да очаквате справки и отчети.',
+  },
+];
+
+const digitalWorkflow = [
+  {
+    title: 'Организиран обмен на документи',
+    description: 'Организираме обмена така, че да е по-ясно какво е изпратено и какво още ни е необходимо.',
+  },
+  {
+    title: 'По-малко ръчно въвеждане',
+    description: 'Автоматизираме повтарящите се стъпки, при които е лесно да се пропусне или дублира запис.',
+  },
+  {
+    title: 'Преглед от счетоводител',
+    description: 'Екипът ни проверява резултатите и ви обяснява въпросите, по които предстои решение.',
+  },
+];
+
+const questions = [
+  {
+    question: 'Работите ли с новорегистрирани фирми?',
+    answer: 'Да. Можем да съдействаме при регистрация на фирма и да обсъдим как да организирате счетоводството и обмена на документи още в началото.',
+  },
+  {
+    question: 'Мога ли да поискам само ТРЗ или данъчна консултация?',
+    answer: 'Свържете се с нас с конкретното запитване. Ще уточним дали ви е нужна самостоятелна услуга или текущо счетоводно обслужване.',
+  },
+  {
+    question: 'Как протича първият разговор?',
+    answer: 'Разкажете с няколко думи какво правите и с какво имате нужда от съдействие. Ако има важен срок, споменете го. Ще уточним останалото заедно.',
+  },
+];
+---
+
+<SiteLayout title="Счетоводни услуги в Добрич | Деа-М Консулт" {description} {structuredData}>
+  <section id="home" class="hero text-paper" aria-labelledby="page-title">
+    <div class="wrap flex items-center pt-12 pb-9 min-[56rem]:min-h-[40rem] min-[56rem]:py-20">
+      <div class="hero-intro min-[56rem]:w-[53%]">
+        <p class="eyebrow mb-5 text-gold md:mb-7">Счетоводство за бизнеса</p>
+        <h1 id="page-title" class="hero-title">
+          Увереност <span class="block text-gold">във всяко число.</span>
+        </h1>
+        <p class="mt-6 max-w-[43ch] text-lg leading-relaxed text-paper/85 md:mt-8 md:text-xl">
+          Счетоводно обслужване, данъчни консултации и ТРЗ за фирми в Добрич и региона. С ясен обхват и пряк контакт с екипа.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3 md:mt-10">
+          <a class="button button-gold" href="#consultation">Започнете разговор</a>
+          <a class="button button-outline" href={phoneLink}>Обадете се</a>
+        </div>
+      </div>
+    </div>
+
+    <figure class="hero-visual">
+      <Image
+        src={interior}
+        alt="Бюрото и мястото за срещи в новия офис на Деа-М Консулт в Добрич"
+        widths={[480, 720, 960, 1280, 1600, 1920]}
+        sizes="(min-width: 56rem) 54vw, 100vw"
+        width={960}
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption class="hero-experience">
+        <span class="sr-only">{business.experienceYears} години опит на екипа</span>
+        <strong class="experience-count text-xl font-extrabold tracking-tight text-gold" data-experience-years={business.experienceYears} aria-hidden="true">{business.experienceYears}</strong>
+        <span class="text-sm font-bold text-paper" aria-hidden="true">години опит на екипа</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="services" class="quartz-panel py-16 md:py-23" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="mb-8 grid items-end gap-4 md:mb-10 md:grid-cols-[1fr_0.68fr] md:gap-12" data-reveal>
+        <div>
+          <p class="eyebrow mb-4 text-bronze">Услуги</p>
+          <h2 id="services-title" class="section-title max-w-[19ch]">Счетоводна подкрепа за вашия бизнес</h2>
+        </div>
+        <p class="max-w-[43ch] text-lg leading-relaxed text-muted">
+          Уточняваме обхвата според дейността ви и конкретния въпрос, с който идвате при нас.
+        </p>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-[0.85fr_1.15fr] lg:gap-7">
+        <article class="service-feature navy-panel flex flex-col items-start justify-center rounded-panel p-7 text-paper md:p-8 lg:p-11" data-reveal>
+          <p class="eyebrow mb-5 text-gold">Индивидуална консултация</p>
+          <h3 class="text-[clamp(1.9rem,3.8vw,3.4rem)] leading-[1.09] font-extrabold tracking-[-0.06em]">Нека започнем от вашия въпрос.</h3>
+          <p class="mt-5 max-w-[39ch] text-base leading-relaxed text-paper/86 lg:text-lg">
+            Независимо дали ви предстои промяна, имате еднократен казус или търсите текущо обслужване, разкажете ни за ситуацията си. Ще обсъдим каква подкрепа можем да ви предложим.
+          </p>
+          <a class="button button-gold mt-7" href={generalEnquiryLink}>Разкажете ни за вашия казус</a>
+        </article>
+
+        <section class="service-directory rounded-panel border border-line bg-white/87 p-3 sm:p-5" aria-labelledby="service-directory-title">
+          <h3 id="service-directory-title" class="px-3 pt-2 pb-4 text-base font-extrabold text-bronze sm:px-4">Примери за често търсени услуги</h3>
+          <ul class="divide-y divide-line">
+            {services.map((service, index) => (
+              <li class="service-row" style={`--reveal-delay: ${index * 65}ms`} data-reveal>
+                <a class="service-row-link rounded-tile" href={`/uslugi/${service.slug}/`}>
+                  <div>
+                    <h4 class="text-lg leading-tight font-extrabold tracking-[-0.03em] md:text-xl">{service.name}</h4>
+                    <p class="mt-1.5 max-w-[58ch] leading-relaxed text-muted">{service.summary}</p>
+                  </div>
+                  <span class="service-row-mark" aria-hidden="true"></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="navy-panel border-y border-[#244166] text-paper" aria-labelledby="about-title">
+    <div class="wrap py-15 md:py-22">
+      <div class="grid items-center gap-9 md:grid-cols-[1.3fr_0.7fr] md:gap-16">
+        <div data-reveal>
+          <p class="eyebrow mb-4 text-gold">Как работим</p>
+          <h2 id="about-title" class="section-title">Яснота от първия разговор</h2>
+          <p class="mt-5 max-w-[57ch] text-lg leading-relaxed text-paper/82">Работим с малки и големи предприятия. От самото начало знаете какво поемаме и как ще работим с вас.</p>
+        </div>
+        <div class="border-l border-gold/45 pl-6 md:pl-10" data-reveal>
+          <h3 class="text-2xl leading-tight font-extrabold tracking-tight text-gold">Поверителност</h3>
+          <p class="mt-3 max-w-[33ch] text-lg leading-relaxed text-paper/82">Пазим поверителността на документите и информацията, които ни предоставяте.</p>
+        </div>
+      </div>
+
+      <ol class="first-steps mt-10 md:mt-13" role="list" aria-label="Как започваме работа">
+        {firstSteps.map(({ title, description }, index) => (
+          <li class="first-step rounded-tile" style={`--reveal-delay: ${index * 65}ms`} data-reveal>
+            <span class="first-step-number" aria-hidden="true">{index + 1}</span>
+            <h3 class="text-xl font-extrabold tracking-tight">{title}</h3>
+            <p class="mt-2 max-w-[38ch] leading-relaxed text-paper/78">{description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="technology" class="bg-[#eef1f5] py-16 md:py-23" aria-labelledby="technology-title">
+    <div class="wrap grid items-center gap-8 md:grid-cols-[0.95fr_1.05fr] md:gap-14 lg:gap-20">
+      <div data-reveal>
+        <p class="eyebrow mb-4 text-bronze">Технологии в работата ни</p>
+        <h2 id="technology-title" class="section-title">Дигитална организация на счетоводството</h2>
+        <p class="mt-5 max-w-[47ch] text-lg leading-relaxed text-muted">
+          Използваме съвременни инструменти за обмен на документи и автоматизираме повтарящите се операции. Това спестява време и на двете страни и ни позволява да отделим повече внимание на проверките и въпросите на бизнеса ви.
+        </p>
+      </div>
+      <ol class="digital-workflow rounded-panel border border-line bg-white/85 p-5 sm:p-7" aria-label="Как използваме технологиите" role="list">
+        {digitalWorkflow.map(({ title, description }, index) => (
+          <li class="digital-step rounded-tile" style={`--reveal-delay: ${index * 95}ms`} data-reveal>
+            <h3 class="text-lg leading-tight font-extrabold tracking-tight">{title}</h3>
+            <p class="mt-1.5 leading-relaxed text-muted">{description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ConsultationGuide />
+
+  <section class="wrap grid gap-8 py-16 md:grid-cols-[0.64fr_1fr] md:gap-16 md:py-24" aria-labelledby="questions-title">
+    <h2 id="questions-title" class="section-title" data-reveal>Често задавани въпроси</h2>
+    <div class="grid gap-3" data-reveal>
+      {questions.map(({ question, answer }) => (
+        <details class="faq-item group rounded-tile border border-line bg-white px-5 py-3.5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-1 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            {question}
+            <span class="relative size-4 shrink-0 text-bronze before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-current after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-current group-open:after:opacity-0" aria-hidden="true"></span>
+          </summary>
+          <p class="mt-2 max-w-[52ch] pr-5 pb-2 leading-relaxed text-muted">{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section id="office" class="navy-panel border-t border-gold/50 text-paper" aria-labelledby="office-title">
+    <div class="wrap py-16 md:py-22">
+      <div class="mb-7 md:mb-9" data-reveal>
+        <p class="eyebrow mb-4 text-gold">Офис и контакти</p>
+        <h2 id="office-title" class="section-title">Посетете ни в Добрич</h2>
+      </div>
+      <div class="office-visit rounded-panel" data-reveal>
+        <OfficeGallery />
+        <div id="contact" class="office-visit-details">
+          <h3 class="mb-5 text-2xl font-extrabold tracking-tight md:text-3xl">Връзка с екипа</h3>
+          <OfficeDetails />
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a class="button button-gold" href={mapLink}>Упътване до офиса</a>
+            <a class="button button-outline" href={contactLink}>Пишете ни</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  const experience = document.querySelector<HTMLElement>('[data-experience-years]');
+
+  if (experience && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const counter = experience;
+    const years = Number(counter.dataset.experienceYears);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      counter.textContent = '0';
+
+      const start = performance.now();
+      function countYears(time: number) {
+        const progress = Math.max(0, Math.min((time - start) / 1050, 1));
+        counter.textContent = String(Math.round(years * (1 - (1 - progress) ** 2)));
+        if (progress < 1) requestAnimationFrame(countYears);
+      }
+
+      requestAnimationFrame(countYears);
+    }, { threshold: 0.4 });
+
+    observer.observe(experience);
+  }
+</script>

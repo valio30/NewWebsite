@@ -1,0 +1,26 @@
+---
+import { business, contactLink, mapLink, phoneLink } from '../data/business';
+---
+
+<address class="not-italic">
+  <dl class="divide-y divide-white/18 border-y border-white/18">
+    <div class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+      <dt class="text-sm font-bold text-gold">Адрес</dt>
+      <dd>
+        <a class="underline decoration-white/35 hover:decoration-gold" href={mapLink}>{business.street}, {business.postalCode} {business.city}</a>
+      </dd>
+    </div>
+    <div class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+      <dt class="text-sm font-bold text-gold">Телефон</dt>
+      <dd><a class="underline decoration-white/35 hover:decoration-gold" href={phoneLink}>{business.phone}</a></dd>
+    </div>
+    <div class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+      <dt class="text-sm font-bold text-gold">Имейл</dt>
+      <dd><a class="break-all underline decoration-white/35 hover:decoration-gold" href={contactLink}>{business.email}</a></dd>
+    </div>
+    <div class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+      <dt class="text-sm font-bold text-gold">Работно време</dt>
+      <dd>Понеделник – петък, {business.opens}–{business.closes}</dd>
+    </div>
+  </dl>
+</address>

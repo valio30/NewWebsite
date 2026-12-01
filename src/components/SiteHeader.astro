@@ -1,0 +1,54 @@
+---
+import { business, contactLink } from '../data/business';
+import BrandMark from './BrandMark.astro';
+
+const links = [
+  { href: '/#services', label: 'Услуги' },
+  { href: '/#about', label: 'Как работим' },
+  { href: '/#office', label: 'Офис' },
+];
+---
+
+<header class="sticky top-0 z-10 border-b border-white/12 bg-navy text-white">
+  <div class="wrap flex min-h-17 items-center justify-between gap-4 md:min-h-20">
+    <a class="flex items-center gap-3" href="/">
+      <BrandMark />
+      <span class="flex flex-col">
+        <span class="text-lg leading-tight font-extrabold tracking-tight md:text-xl">{business.name}</span>
+        <span class="text-sm leading-tight text-paper/72">Счетоводна кантора</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Основна навигация">
+      {links.map(({ href, label }) => <a class="nav-link font-semibold" href={href}>{label}</a>)}
+      <a class="button button-outline" href={contactLink} aria-current={Astro.url.pathname === contactLink ? 'page' : undefined}>Контакти</a>
+    </nav>
+
+    <details class="mobile-menu group md:hidden" data-mobile-menu>
+      <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control border border-white/32 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        Меню <span class="size-1.5 -translate-y-0.5 rotate-45 border-r border-b group-open:translate-y-0.5 group-open:rotate-225" aria-hidden="true"></span>
+      </summary>
+      <nav class="absolute inset-x-3 top-full flex flex-col gap-1 rounded-b-panel border border-white/12 bg-navy px-3 py-4 shadow-lg" aria-label="Основна навигация">
+        {links.map(({ href, label }) => <a class="rounded-control px-4 py-3 font-semibold hover:bg-white/10" href={href}>{label}</a>)}
+        <a class="rounded-control px-4 py-3 font-semibold hover:bg-white/10" href={contactLink} aria-current={Astro.url.pathname === contactLink ? 'page' : undefined}>Контакти</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+
+  menu?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      menu.open = false;
+    }
+  });
+
+  menu?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>
